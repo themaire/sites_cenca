@@ -1,0 +1,233 @@
+<!-- Filtres serveur -->
+<div class="filtres">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="champ-court">
+    <mat-label>Responsable (code)</mat-label>
+    <input matInput [(ngModel)]="responsable" placeholder="Tous" (keydown.enter)="recharger()" />
+    @if (responsable) {
+      <button matSuffix mat-icon-button matTooltip="Tous les responsables" (click)="responsable = ''">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="champ-court">
+    <mat-label>Département</mat-label>
+    <mat-select [(ngModel)]="departement">
+      <mat-option value="">Tous</mat-option>
+      @for (d of departements; track d.code) {
+        <mat-option [value]="d.code">{{ d.code }} - {{ d.nom }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="champ-type">
+    <mat-label>Type de site</mat-label>
+    <mat-select multiple [(ngModel)]="typesSite" (selectionChange)="appliquerFiltre()" placeholder="Tous">
+      @for (t of listeTypesSite; track t.code) {
+        <mat-option [value]="t.code">{{ t.libelle }}</mat-option>
+      }
+    </mat-select>
+    @if (typesSite.length) {
+      <button matSuffix mat-icon-button matTooltip="Tous les types" (click)="typesSite = []; appliquerFiltre(); $event.stopPropagation()">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  <button mat-flat-button class="btn-charger" (click)="recharger()" [disabled]="chargement || envoi">
+    <mat-icon>refresh</mat-icon> Charger
+  </button>
+
+  @if (tableau) {
+    <span class="lecture">Lu le {{ tableau.date_lecture | date: 'dd/MM/yyyy à HH:mm' }} · {{ tableau.lignes.length }} ligne(s)</span>
+  }
+
+  <a mat-flat-button class="btn-aide" routerLink="/aide/corrections-masse" target="_blank">
+    <mat-icon>help_outline</mat-icon> Aide sur cette fonctionnalité
+  </a>
+</div>
+
+@if (aRelire) {
+  <div class="bandeau info">
+    <mat-icon>info</mat-icon>
+    Des lots ont changé depuis le chargement du tableau.
+    <button mat-button (click)="recharger()">Recharger le tableau</button>
+  </div>
+}
+
+@if (!droits.peut_proposer) {
+  <div class="bandeau info">
+    <mat-icon>visibility</mat-icon>
+    Consultation seule : votre groupe ne permet pas de proposer des corrections.
+  </div>
+}
+
+<!-- Filtres locaux -->
+<div class="filtres">
+  <mat-form-field class="recherche" subscriptSizing="dynamic">
+    <mat-label>Rechercher (code, nom, commune…)</mat-label>
+    <input matInput [(ngModel)]="recherche" (keyup)="appliquerFiltre()" />
+    @if (recherche) {
+      <button matSuffix mat-icon-button matTooltip="Effacer la recherche" (click)="effacerRecherche()">
+        <mat-icon>close</mat-icon>
+      </button>
+    } @else {
+      <mat-icon matSuffix>search</mat-icon>
+    }
+  </mat-form-field>
+  <mat-slide-toggle [(ngModel)]="seulementModifiees" (change)="appliquerFiltre()">
+    Seulement les lignes modifiées ({{ nbModifications }})
+  </mat-slide-toggle>
+  <mat-slide-toggle [(ngModel)]="seulementEnAttente" (change)="appliquerFiltre()">
+    Seulement les corrections en attente
+  </mat-slide-toggle>
+</div>
+
+<div class="legende">
+  <span class="exemple modifiee">modifiée</span>
+  <span class="exemple enregistree">enregistrée (brouillon)</span>
+  <span class="exemple attente">en attente de validation</span>
+  <span class="exemple erreur">refusée par le serveur</span>
+  <span class="exemple verrouillee">non modifiable ici</span>
+</div>
+
+@if (chargement) {
+  <div class="spinner-wrapper"><mat-spinner diameter="48"></mat-spinner></div>
+}
+
+<div class="tableau-conteneur" [class.cache]="chargement || !tableau">
+  <table mat-table [dataSource]="dataSource" matSort class="tableau">
+    @for (colonne of colonnes; track colonne.nom) {
+      <ng-container [matColumnDef]="colonne.nom" [sticky]="colonne.nom === 'code'">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header [class.modifiable]="colonne.modifiable && droits.peut_proposer">
+          {{ libelleColonne(colonne) }}
+          @if (colonne.modifiable && droits.peut_proposer) {
+            <mat-icon class="icone-modifiable">edit</mat-icon>
+          }
+        </th>
+        <td mat-cell *matCellDef="let ligne"
+            [class.cliquable]="modifiable(ligne, colonne)"
+            [class.verrouillee]="verrouillee(ligne, colonne)"
+            [class.modifiee]="edition(ligne, colonne) && !edition(ligne, colonne)!.enregistre"
+            [class.enregistree]="edition(ligne, colonne)?.enregistre"
+            [class.attente]="enAttente(ligne, colonne)"
+            [class.erreur]="edition(ligne, colonne)?.erreur"
+            [class.pmfu]="colonne.nom === 'typ_site' && edition(ligne, colonne)?.valeur === 'PMFU'"
+            [class.edition]="estEnEdition(ligne, colonne)"
+            [class.secondaire]="colonne.cle === 'uuid_acte' && ligne['lien_acte'] === 'secondaire'"
+            [matTooltip]="infobulle(ligne, colonne)"
+            matTooltipClass="infobulle-multiligne"
+            (click)="ouvrir(ligne, colonne)">
+
+          @if (estEnEdition(ligne, colonne)) {
+            @if (colonne.liste) {
+              <select id="editeur-cellule" [value]="valeur(ligne, colonne)"
+                      (change)="valider($any($event.target).value)"
+                      (blur)="valider($any($event.target).value)"
+                      (keydown.escape)="annuler()">
+                @if (colonne.nom !== 'milieu_principal') {
+                  <option value="">—</option>
+                }
+                @for (el of optionsListe(ligne, colonne); track el.code) {
+                  <option [value]="el.code" [selected]="el.code == valeur(ligne, colonne)">{{ el.code }} - {{ el.libelle }}</option>
+                }
+              </select>
+            } @else if (colonne.type === 'bool') {
+              <select id="editeur-cellule" [value]="valeur(ligne, colonne)"
+                      (change)="valider($any($event.target).value)"
+                      (blur)="valider($any($event.target).value)"
+                      (keydown.escape)="annuler()">
+                <option value="">—</option>
+                <option value="true" [selected]="valeur(ligne, colonne) === 'true'">Oui</option>
+                <option value="false" [selected]="valeur(ligne, colonne) === 'false'">Non</option>
+              </select>
+            } @else {
+              <input id="editeur-cellule"
+                     [type]="colonne.type === 'date' ? 'date' : colonne.type === 'int' || colonne.type === 'num' ? 'number' : 'text'"
+                     [step]="colonne.type === 'int' ? 1 : 'any'"
+                     [value]="valeur(ligne, colonne)"
+                     (keydown.enter)="valider($any($event.target).value)"
+                     (keydown.escape)="annuler()"
+                     (blur)="valider($any($event.target).value)" />
+            }
+          } @else {
+            <span class="valeur">{{ affichage(ligne, colonne) }}</span>
+            @if (enAttente(ligne, colonne)) {
+              <mat-icon class="icone-attente">hourglass_top</mat-icon>
+            }
+            @if (edition(ligne, colonne)) {
+              <button class="btn-restaurer" matTooltip="Revenir à la valeur de la base" (click)="restaurer(ligne, colonne, $event)">
+                <mat-icon>undo</mat-icon>
+              </button>
+            }
+          }
+        </td>
+      </ng-container>
+    }
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+    <tr mat-row *matRowDef="let ligne; columns: displayedColumns"></tr>
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell aucune" [attr.colspan]="displayedColumns.length">Aucune ligne.</td>
+    </tr>
+  </table>
+</div>
+<mat-paginator [class.cache]="chargement || !tableau" [pageSizeOptions]="[25, 50, 100, 250]" [pageSize]="50" showFirstLastButtons></mat-paginator>
+
+<!-- Envoi -->
+@if (droits.peut_proposer) {
+  <div class="envoi">
+    @if (erreursEnvoi.length) {
+      <div class="bandeau erreur">
+        <mat-icon>error</mat-icon>
+        <div>
+          <strong>Rien n'a été enregistré : corriger ces cellules puis renvoyer.</strong>
+          <ul>
+            @for (err of erreursEnvoi; track $index) {
+              <li><a (click)="allerA(err.cle)">{{ err.message }}</a></li>
+            }
+          </ul>
+        </div>
+      </div>
+    }
+
+    @if (brouillon) {
+      <p class="etat-brouillon">
+        <mat-icon>save</mat-icon>
+        Brouillon en cours.
+        @if (brouillonHorsTableau) {
+          {{ brouillonHorsTableau }} correction(s) du brouillon ne figurent pas dans ce tableau (voir « Mes envois »).
+        }
+      </p>
+    }
+
+    <mat-form-field appearance="outline" class="commentaire" subscriptSizing="dynamic">
+      <mat-label>Commentaire du lot (pour le cadre)</mat-label>
+      <textarea matInput rows="2" [(ngModel)]="commentaire"></textarea>
+    </mat-form-field>
+
+    <div class="boutons">
+      <span class="compteur">
+        {{ nbModifications }} modification(s)
+        @if (nbPassagesEnPmfu) { · <span class="texte-pmfu" matTooltip="À la validation, ces sites deviendront des projets MFU (supprimés, ou invalidés s'ils ont un historique d'actions)">{{ nbPassagesEnPmfu }} passage(s) en projet MFU</span> }
+        @if (nbNonEnregistrees) { · {{ nbNonEnregistrees }} non enregistrée(s) }
+        @if (nbErreurs) { · <span class="texte-erreur">{{ nbErreurs }} en erreur</span> }
+      </span>
+      <span class="espace"></span>
+      <button mat-stroked-button (click)="abandonnerModifications()" [disabled]="envoi || !nbNonEnregistrees">
+        <mat-icon>undo</mat-icon> Annuler les modifications
+      </button>
+      <button mat-stroked-button (click)="enregistrerBrouillon()" [disabled]="envoi || !nbNonEnregistrees">
+        <mat-icon>save</mat-icon> Enregistrer le brouillon
+      </button>
+      <button mat-flat-button class="btn-envoyer" (click)="envoyerPourValidation()" [disabled]="envoi || (!nbModifications && !brouillon)">
+        @if (envoi) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          <mat-icon>send</mat-icon>
+        }
+        Envoyer pour validation
+      </button>
+    </div>
+  </div>
+}

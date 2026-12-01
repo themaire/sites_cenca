@@ -720,6 +720,14 @@
         ></app-file-explorator>
       </form>
     </mat-step>
+
+    <!-- Étape 4: Actions (projets « autres ») liées au projet MFU -->
+    @if (!newPmfu && pmfu && pmfu.pmfu_id) {
+      <mat-step>
+        <ng-template matStepLabel>Actions liées</ng-template>
+        <app-pmfu-actions-liees [pmfuId]="pmfu.pmfu_id" [pmfuNom]="pmfu.pmfu_nom"></app-pmfu-actions-liees>
+      </mat-step>
+    }
   </mat-horizontal-stepper>
 </ng-template>
 

@@ -41,6 +41,14 @@ export const routes: Routes = [
     // canActivate: [isLoggedInGuard], // Désactivé temporairement
   },
 
+  // Corrections en masse des sites (doit précéder 'site/:id', sinon « mass_update » serait pris pour un code site)
+  {
+    path: 'site/mass_update',
+    loadComponent: () =>
+      import('./sites/mass-update/mass-update.component').then((mod) => mod.MassUpdateComponent),
+    canActivate: [isLoggedInGuard],
+  },
+
   // Permalien d'une fiche site : /site/52134 ou /site/<uuid> (liens partagés, liens de Sonneur)
   {
     path: 'site/:id', // code du site (ex. 52134) ou uuid

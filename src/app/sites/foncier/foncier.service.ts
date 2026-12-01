@@ -165,16 +165,6 @@ export class FoncierService {
     );
   }
 
-  deleteExtraction(ope_uuid: string): Observable<void> {
-    const url = `${this.activeUrl}delete/operations/uuid=${ope_uuid}`;
-    return this.http.delete<void>(url).pipe(
-      catchError((error) => {
-        console.error("Erreur lors de la suppression de l'opération", error);
-        throw error;
-      })
-    );
-  }
-
   deletePmfu(pmfu_id: number): Observable<ApiResponse> {
     return this.http
       .delete<ApiResponse>(
@@ -182,10 +172,15 @@ export class FoncierService {
       )
       .pipe(
         catchError((error) => {
-          console.error("Erreur lors de la suppression de l'opération:", error);
+          // 409 : le projet porte des opérations de projets autres ou des sites reliés.
+          // Le backend explique pourquoi dans `message` : ce n'est pas une erreur technique.
+          if (error?.status === 409 && error.error?.message) {
+            return of(error.error as ApiResponse);
+          }
+          console.error('Erreur lors de la suppression du projet MFU :', error);
           return of({
             success: false,
-            message: "Erreur lors de la suppression de l'opération",
+            message: error?.error?.message ?? 'Erreur lors de la suppression du projet MFU',
           } as ApiResponse);
         })
       );

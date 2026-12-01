@@ -13,7 +13,8 @@ export interface ProjetLite {
     statut: string;
     webapp: boolean;
     uuid_site: string;
-    uuid_espace?: string; // cd_localisation du site pour les projets « autres »
+    uuid_espace?: string; // cd_localisation du lieu pré-rempli pour les projets « autres » (espace d'un site, ou PMFU_<id>)
+    localisant_cat?: string; // catégorie de ce lieu : 'SITE CENCA' par défaut, 'PROJET MFU' depuis une fiche projet MFU
     geojson_site: string;
     nom?: string;
     communes?: Commune[];
