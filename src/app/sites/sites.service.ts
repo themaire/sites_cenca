@@ -435,14 +435,4 @@ export class SitesService {
       })
     );
   }
-
-  deleteOperation(ope_uuid: string): Observable<void> {
-    const url = `${this.activeUrl}delete/operations/uuid=${ope_uuid}`;
-    return this.http.delete<void>(url).pipe(
-      catchError(error => {
-        console.error('Erreur lors de la suppression de l\'opération', error);
-        throw error;
-      })
-    );
-  }
 }

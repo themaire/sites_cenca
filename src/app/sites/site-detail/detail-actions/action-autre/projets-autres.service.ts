@@ -23,6 +23,8 @@ export interface FiltresProjetsAutres {
   texte?: string | null;
   uuid_site?: string | null;
   cd_localisation?: string | null;
+  /** Projets liés à un projet MFU : opérations localisées sur PMFU_<id>, ou sur l'espace d'un ancien site relié */
+  pmfu_id?: number | null;
   limite?: number | null;
 }
 

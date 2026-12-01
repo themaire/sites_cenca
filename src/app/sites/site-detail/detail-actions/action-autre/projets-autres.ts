@@ -174,6 +174,7 @@ export interface ErreurSaisie {
 export const CATEGORIES_LOCALISANTS: { cat: string; libelle: string }[] = [
   { cat: 'SITE CENCA', libelle: 'Site CENCA' },
   { cat: 'AUTRE CENCA', libelle: 'Autre espace CENCA' },
+  { cat: 'PROJET MFU', libelle: 'Projet MFU' },
   { cat: 'COM', libelle: 'Commune' },
   { cat: 'TERR', libelle: 'Territoire' },
   { cat: 'N2000', libelle: 'Natura 2000' },

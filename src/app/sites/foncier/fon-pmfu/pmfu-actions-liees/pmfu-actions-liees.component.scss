@@ -1,0 +1,56 @@
+@import "../../../../styles/mixins.scss";
+@import "../../../../styles/variables.scss";
+
+.edition {
+  display: flex;
+  @include align(center, start);
+  margin: 10px 0;
+  gap: 15px;
+  .btn-edition {
+    @include btn-icon($gerer, lighten($gerer, 20%));
+    @include icon(white, black);
+  }
+}
+
+.aide {
+  font-size: 13px;
+  color: #666;
+}
+
+.erreur {
+  color: $superRed;
+}
+
+.spinner-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.ligne-filtre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+
+  .filter-field { flex: 1; }
+  .btn-aide { color: $gerer; }
+}
+
+.table-actions {
+  width: 100%;
+
+  th.mat-mdc-header-cell {
+    border-bottom: 2px solid $gerer;
+  }
+
+  .ligne {
+    cursor: pointer;
+    &:hover { background: $vertTC; }
+  }
+
+  .aucune {
+    padding: 16px;
+    font-style: italic;
+  }
+}

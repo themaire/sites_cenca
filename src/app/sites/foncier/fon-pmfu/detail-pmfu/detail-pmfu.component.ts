@@ -50,6 +50,7 @@ import { Observable, BehaviorSubject } from 'rxjs';
 
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MapComponent } from '../../../../map/map.component';
+import { PmfuActionsLieesComponent } from '../pmfu-actions-liees/pmfu-actions-liees.component';
 
 import { ApiResponse } from '../../../../shared/interfaces/api';
 import { NewSiteComponent, NewSiteDialogData } from '../../../new/new-site.component';
@@ -111,6 +112,7 @@ export interface Section {
     MapComponent,
     MatAutocompleteModule,
     MatChipsModule,
+    PmfuActionsLieesComponent,
   ],
   templateUrl: './detail-pmfu.component.html',
   styleUrl: './detail-pmfu.component.scss',
@@ -1186,14 +1188,16 @@ export class DetailPmfuComponent {
           // Utiliser le service projetService pour supprimer l'élément
           this.foncierService
             .deletePmfu(this.pmfu.pmfu_id as number)
-            .subscribe((success) => {
-              if (success) {
-                // success === true ici si la suppression a réussi on ferme la fenetre de dialogue
+            .subscribe((reponse) => {
+              if (reponse?.success) {
                 this.isEditPmfu = false;
                 this.dialogRef.close(); // Ferme la boîte de dialogue
               } else {
-                // success === false ici si la suppression a échoué
-                // On ne fait rien le service a déjà géré l'erreur en affichant un message snackbar d'erreur
+                // Refus (409 : opérations ou sites reliés au projet) ou erreur : on explique pourquoi
+                this.snackBar.open(reponse?.message ?? 'Suppression impossible', 'Fermer', {
+                  duration: 8000,
+                  panelClass: ['error-snackbar'],
+                });
               }
             });
         }
