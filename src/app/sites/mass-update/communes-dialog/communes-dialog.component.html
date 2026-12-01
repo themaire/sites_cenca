@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>Communes — {{ data.titre }}</h2>
+
+<mat-dialog-content>
+  <p class="aide">La liste ci-dessous remplacera entièrement les communes du site. Liste vide = site sans commune.</p>
+
+  <mat-chip-set class="selection">
+    @for (commune of selection; track commune.code) {
+      <mat-chip (removed)="retirer(commune)">
+        {{ commune.nom }} ({{ commune.code }})
+        <button matChipRemove [attr.aria-label]="'Retirer ' + commune.nom">
+          <mat-icon>cancel</mat-icon>
+        </button>
+      </mat-chip>
+    } @empty {
+      <span class="vide">Aucune commune</span>
+    }
+  </mat-chip-set>
+
+  @if (chargement) {
+    <div class="chargement"><mat-spinner diameter="24"></mat-spinner> Chargement des communes…</div>
+  } @else {
+    <mat-form-field class="recherche" appearance="outline">
+      <mat-label>Ajouter une commune (nom ou code INSEE)</mat-label>
+      <input matInput [(ngModel)]="recherche" [matAutocomplete]="auto" />
+      <mat-autocomplete #auto="matAutocomplete" (optionSelected)="ajouter($event)">
+        @for (commune of propositions; track commune.code) {
+          <mat-option [value]="commune">{{ commune.nom }} ({{ commune.code }})</mat-option>
+        }
+      </mat-autocomplete>
+    </mat-form-field>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Annuler</button>
+  <button mat-flat-button color="primary" (click)="valider()" [disabled]="chargement">Valider</button>
+</mat-dialog-actions>

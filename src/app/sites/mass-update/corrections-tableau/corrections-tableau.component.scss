@@ -1,0 +1,213 @@
+@import "../../../styles/mixins.scss";
+@import "../../../styles/variables.scss";
+
+$c-modifiee: $jauneM;
+$c-enregistree: lighten($couleur-territoire, 38%);
+$c-attente: lighten($bleuC, 12%);
+$c-erreur: $redC;
+$c-verrouillee: #ececec;
+
+.filtres {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin: 12px 0;
+
+  .champ-court { width: 200px; }
+  .champ-type { width: 260px; }
+  .recherche { flex: 1 1 300px; }
+
+  .btn-charger {
+    background: $administratif;
+    color: white;
+  }
+
+  .lecture {
+    font-size: 12px;
+    color: #666;
+  }
+
+  // Tout à droite de la ligne de filtres
+  .btn-aide {
+    margin-left: auto;
+    background: $couleur-territoire;
+    color: white;
+  }
+}
+
+.bandeau {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  margin: 8px 0;
+  border-radius: 4px;
+
+  &.info { background: lighten($bleuC, 15%); }
+  &.erreur {
+    align-items: flex-start;
+    background: lighten($redC, 5%);
+    ul { margin: 4px 0; padding-left: 18px; }
+    a { cursor: pointer; text-decoration: underline; }
+  }
+}
+
+.legende {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 11px;
+
+  .exemple {
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid #ddd;
+    &.modifiee { background: $c-modifiee; }
+    &.enregistree { background: $c-enregistree; }
+    &.attente { background: $c-attente; }
+    &.erreur { background: $c-erreur; border-color: $superRed; }
+    &.verrouillee { background: $c-verrouillee; color: #999; }
+  }
+}
+
+.spinner-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.cache { display: none; }
+
+.tableau-conteneur {
+  overflow: auto;
+  max-height: 65vh;
+  border: 1px solid #ddd;
+}
+
+table.tableau {
+  font-size: 12px;
+
+  th.mat-mdc-header-cell {
+    white-space: nowrap;
+    font-weight: 600;
+    padding: 0 8px;
+    background: white;
+    border-bottom: 2px solid $administratif;
+    text-transform: capitalize;
+
+    &.modifiable { color: $administratif; }
+
+    .icone-modifiable {
+      font-size: 12px;
+      height: 12px;
+      width: 12px;
+      margin-left: 2px;
+      opacity: 0.6;
+    }
+  }
+
+  tr.mat-mdc-row { height: 30px; }
+
+  td.mat-mdc-cell {
+    padding: 0 8px;
+    max-width: 260px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+    border-right: 1px solid #f0f0f0;
+    background: white;
+
+    &.cliquable {
+      cursor: pointer;
+      &:hover { outline: 1px solid $administratif; outline-offset: -1px; }
+    }
+    &.verrouillee { background: $c-verrouillee; color: #999; }
+    &.secondaire { font-style: italic; }
+    &.attente { background: $c-attente; }
+    &.enregistree { background: $c-enregistree; }
+    &.modifiee { background: $c-modifiee; font-weight: 600; }
+    &.erreur { background: $c-erreur; box-shadow: inset 0 0 0 2px $superRed; }
+    &.pmfu:not(.erreur) { box-shadow: inset 0 0 0 2px $orangeM; }
+    &.edition { padding: 0; overflow: visible; }
+
+    .icone-attente {
+      font-size: 13px;
+      height: 13px;
+      width: 13px;
+      vertical-align: middle;
+      color: $bleuF;
+    }
+
+    .btn-restaurer {
+      display: none;
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      padding: 0;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+
+      mat-icon { font-size: 16px; height: 16px; width: 16px; }
+    }
+    &:hover .btn-restaurer { display: block; }
+
+    input, select {
+      width: 100%;
+      min-width: 120px;
+      height: 28px;
+      box-sizing: border-box;
+      font-size: 12px;
+      border: 2px solid $administratif;
+      padding: 0 4px;
+    }
+  }
+
+  .aucune {
+    padding: 16px;
+    font-style: italic;
+  }
+}
+
+.envoi {
+  margin-top: 12px;
+
+  .etat-brouillon {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: $VertF;
+  }
+
+  .commentaire { width: 100%; }
+
+  .boutons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+
+    .espace { flex: 1; }
+    .compteur { font-size: 13px; }
+    .texte-erreur { color: $superRed; font-weight: 600; }
+    .texte-pmfu { color: $orangeM; font-weight: 600; cursor: help; }
+
+    .btn-envoyer {
+      background: $couleur-territoire;
+      color: white;
+      mat-spinner { display: inline-block; margin-right: 6px; }
+    }
+  }
+}
+
+::ng-deep .infobulle-multiligne {
+  white-space: pre-line;
+}

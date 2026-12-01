@@ -1,0 +1,101 @@
+@if (lot.commentaire) {
+  <p class="commentaire"><mat-icon>comment</mat-icon> {{ lot.commentaire }}</p>
+}
+
+@if (mode === 'decision' && nbConflits) {
+  <p class="alerte-conflit">
+    <mat-icon>warning</mat-icon>
+    {{ nbConflits }} correction(s) en conflit : la base a changé depuis la proposition.
+    Les valider ne modifiera rien (statut « conflit »).
+  </p>
+}
+
+<table class="corrections">
+  <thead>
+    <tr>
+      <th>Site</th>
+      <th>Champ</th>
+      <th>Avant</th>
+      <th></th>
+      <th>Après</th>
+      @if (mode === 'decision') {
+        <th>Base actuelle</th>
+      }
+      <th>Statut</th>
+      @if (mode === 'decision') {
+        <th>Décision</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (c of lot.corrections; track c.id_correction) {
+      <tr [class.conflit]="c.conflit" [class]="'statut-' + c.statut">
+        <td [matTooltip]="c.nom_site">{{ c.code_site }}</td>
+        <td class="champ">{{ c.champ }}</td>
+        <td class="avant">{{ afficher(c.valeur_avant, c.valeur_avant_libelle) }}</td>
+        <td><mat-icon class="fleche">arrow_forward</mat-icon></td>
+        <td class="apres">{{ afficher(c.valeur_nouvelle, c.valeur_nouvelle_libelle) }}</td>
+        @if (mode === 'decision') {
+          <td [class.base-differente]="c.conflit">
+            @if (c.statut === 'en_attente') {
+              {{ afficher(c.valeur_base, c.valeur_base_libelle) }}
+              @if (c.conflit) {
+                <mat-icon class="icone-conflit" matTooltip="La base a changé depuis la proposition">warning</mat-icon>
+              }
+            }
+          </td>
+        }
+        <td>
+          <span class="pastille" [class]="'pastille ' + c.statut"
+                [matTooltip]="(c.validateur_nom ? 'Par ' + c.validateur_nom : '') + (c.date_decision ? ' le ' + (c.date_decision | date: 'dd/MM/yyyy HH:mm') : '') + (c.motif ? ' — ' + c.motif : '')">
+            {{ libellesStatut[c.statut] }}
+          </span>
+          @if (c.motif) {
+            <div class="motif">{{ c.motif }}</div>
+          }
+          @if (numeroPmfu(c); as pmfuId) {
+            <button mat-stroked-button class="btn-pmfu" (click)="ouvrirPmfu(pmfuId)">
+              <mat-icon>open_in_new</mat-icon> Projet MFU n° {{ pmfuId }}
+            </button>
+          }
+        </td>
+        @if (mode === 'decision') {
+          <td class="decision">
+            @if (c.statut === 'en_attente') {
+              <mat-button-toggle-group [(ngModel)]="choix[c.id_correction]" [hideSingleSelectionIndicator]="true">
+                <mat-button-toggle value="valider" matTooltip="Valider"><mat-icon>check</mat-icon></mat-button-toggle>
+                <mat-button-toggle value="refuser" matTooltip="Refuser"><mat-icon>close</mat-icon></mat-button-toggle>
+              </mat-button-toggle-group>
+              @if (choix[c.id_correction] === 'refuser') {
+                <input class="motif-input" placeholder="Motif du refus" [(ngModel)]="motifs[c.id_correction]" />
+              }
+            }
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+
+@if (mode === 'decision' && enAttente.length) {
+  <div class="actions-decision">
+    <button mat-stroked-button (click)="choisirPourTous('valider')" [disabled]="enCours">Cocher tout « valider »</button>
+    <button mat-stroked-button (click)="choisirPourTous(null)" [disabled]="enCours">Tout décocher</button>
+    <span class="espace"></span>
+    <button mat-flat-button class="btn-valider" (click)="envoyerDecisions()" [disabled]="enCours || !decisions.length">
+      Appliquer {{ decisions.length }} décision(s)
+    </button>
+  </div>
+  <div class="actions-decision">
+    <button mat-stroked-button class="btn-tout-valider" (click)="toutValider()" [disabled]="enCours">
+      <mat-icon>done_all</mat-icon> Tout valider
+    </button>
+    <mat-form-field class="motif-global" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Motif (refus global)</mat-label>
+      <input matInput [(ngModel)]="motifGlobal" />
+    </mat-form-field>
+    <button mat-stroked-button class="btn-tout-refuser" (click)="toutRefuser()" [disabled]="enCours">
+      <mat-icon>block</mat-icon> Tout refuser
+    </button>
+  </div>
+}

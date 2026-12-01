@@ -1,0 +1,82 @@
+<div class="barre">
+  @if (mode === 'mes-envois') {
+    <mat-button-toggle-group [(ngModel)]="filtre" [hideSingleSelectionIndicator]="true">
+      <mat-button-toggle value="actifs">En cours</mat-button-toggle>
+      <mat-button-toggle value="tous">Tous</mat-button-toggle>
+    </mat-button-toggle-group>
+  }
+  <span class="espace"></span>
+  <button mat-icon-button matTooltip="Recharger" (click)="recharger()" [disabled]="chargement">
+    <mat-icon>refresh</mat-icon>
+  </button>
+</div>
+
+@if (chargement) {
+  <div class="spinner-wrapper"><mat-spinner diameter="40"></mat-spinner></div>
+} @else {
+  <mat-accordion multi>
+    @for (lot of lotsAffiches; track lot.uuid_lot) {
+      <mat-expansion-panel (opened)="ouvrir(lot)">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <span class="statut-lot" [class]="'statut-lot ' + lot.statut">{{ libellesLot[lot.statut] }}</span>
+            @if (mode === 'a-valider') {
+              <strong>{{ lot.auteur_nom || lot.auteur }}</strong>&nbsp;—&nbsp;
+            }
+            {{ lot.nb_corrections }} correction(s)
+          </mat-panel-title>
+          <mat-panel-description>
+            <span class="dates">
+              créé le {{ lot.date_crea | date: 'dd/MM/yyyy HH:mm' }}
+              @if (lot.date_soumission) {
+                · soumis le {{ lot.date_soumission | date: 'dd/MM/yyyy HH:mm' }}
+              }
+            </span>
+            <span class="compteurs">
+              @for (s of statutsCorrections(lot); track s.statut) {
+                <span class="pastille" [class]="'pastille ' + s.statut">{{ s.nb }} {{ libellesCorrection[s.statut] | lowercase }}</span>
+              }
+            </span>
+            @if (mode === 'mes-envois') {
+              <span class="actions">
+                @if (lot.statut === 'brouillon') {
+                  <button mat-icon-button matTooltip="Envoyer pour validation" (click)="soumettre(lot, $event)"
+                          [disabled]="enCours === lot.uuid_lot">
+                    <mat-icon>send</mat-icon>
+                  </button>
+                }
+                @if (peutRetirer(lot)) {
+                  <button mat-icon-button class="btn-retirer" matTooltip="Retirer le lot" (click)="retirer(lot, $event)"
+                          [disabled]="enCours === lot.uuid_lot">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                }
+              </span>
+            }
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <ng-template matExpansionPanelContent>
+          @if (details[lot.uuid_lot]; as detail) {
+            @if (mode === 'a-valider' && estMonLot(lot)) {
+              <p class="info">Vous êtes l'auteur de ce lot : un autre cadre doit le valider.</p>
+            }
+            <app-lot-detail
+              [lot]="detail"
+              [mode]="mode === 'a-valider' && !estMonLot(lot) ? 'decision' : 'lecture'"
+              [enCours]="enCours === lot.uuid_lot"
+              (decider)="decider(lot, $event)"
+              (deciderTout)="decider(lot, $event)">
+            </app-lot-detail>
+          } @else {
+            <div class="spinner-wrapper"><mat-spinner diameter="30"></mat-spinner></div>
+          }
+        </ng-template>
+      </mat-expansion-panel>
+    } @empty {
+      <p class="vide">
+        {{ mode === 'a-valider' ? 'Aucun lot en attente de validation.' : 'Aucun envoi.' }}
+      </p>
+    }
+  </mat-accordion>
+}

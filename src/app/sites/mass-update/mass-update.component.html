@@ -1,0 +1,41 @@
+<div class="page">
+  <div class="entete">
+    <mat-icon>edit_note</mat-icon>
+    <h2>Corrections en masse des sites</h2>
+    <a mat-icon-button routerLink="/aide/corrections-masse" target="_blank" matTooltip="Aide (nouvel onglet)">
+      <mat-icon>help_outline</mat-icon>
+    </a>
+  </div>
+  <p class="intro">
+    Corrigez les cellules du tableau (sites × actes MFU), puis envoyez vos corrections par lot.
+    Elles ne sont écrites dans la base qu'après validation par un cadre.
+  </p>
+
+  @if (erreur) {
+    <p class="erreur"><mat-icon>error</mat-icon> Impossible de lire vos droits : {{ erreur }}</p>
+  } @else if (!droits) {
+    <div class="spinner-wrapper"><mat-spinner diameter="48"></mat-spinner></div>
+  } @else {
+    <mat-tab-group animationDuration="0ms" mat-stretch-tabs="false" mat-align-tabs="start">
+      <mat-tab label="Tableau">
+        <app-corrections-tableau [droits]="droits"></app-corrections-tableau>
+      </mat-tab>
+
+      @if (droits.peut_proposer) {
+        <mat-tab label="Mes envois">
+          <ng-template matTabContent>
+            <app-lots-liste mode="mes-envois" [cdSalarie]="droits.cd_salarie" (modifie)="lotsModifies()"></app-lots-liste>
+          </ng-template>
+        </mat-tab>
+      }
+
+      @if (droits.peut_valider) {
+        <mat-tab label="À valider">
+          <ng-template matTabContent>
+            <app-lots-liste mode="a-valider" [cdSalarie]="droits.cd_salarie" (modifie)="lotsModifies()"></app-lots-liste>
+          </ng-template>
+        </mat-tab>
+      }
+    </mat-tab-group>
+  }
+</div>

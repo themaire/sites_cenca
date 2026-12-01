@@ -79,10 +79,19 @@
           "backendUrl": null
         },
         {
+          "id": "corrections-masse",
+          "title": "Corrections en masse des sites",
+          "path": "sites/corrections-masse.md",
+          "order": 9,
+          "published": true,
+          "requireAuth": true,
+          "backendUrl": null
+        },
+        {
           "id": "ajout_shapefile",
           "title": "Ajouter une géométrie à une opération",
           "path": "sites/projets/ajout_shapefile.md",
-          "order": 9,
+          "order": 10,
           "published": true,
           "requireAuth": true,
           "backendUrl": null,
@@ -92,7 +101,7 @@
           "id": "plans-gestion",
           "title": "Plans de gestion",
           "path": "sites/gestion/plans-gestion.md",
-          "order": 10,
+          "order": 11,
           "published": true,
           "requireAuth": true,
           "backendUrl": null
@@ -101,7 +110,7 @@
           "id": "travaux",
           "title": "Travaux",
           "path": "travaux.md",
-          "order": 11,
+          "order": 12,
           "published": true,
           "requireAuth": true,
           "backendUrl": null
@@ -110,7 +119,7 @@
           "id": "foncier",
           "title": "Foncier",
           "path": "foncier.md",
-          "order": 12,
+          "order": 13,
           "published": true,
           "requireAuth": true,
           "backendUrl": null
@@ -119,7 +128,7 @@
           "id": "projets-mfu",
           "title": "Projets de maîtrise foncière et d'usage (MFU)",
           "path": "sites/foncier/projets-mfu.md",
-          "order": 13,
+          "order": 14,
           "published": true,
           "requireAuth": true,
           "backendUrl": null
@@ -128,7 +137,7 @@
           "id": "chiro",
           "title": "Module Chiroptères",
           "path": "chiro.md",
-          "order": 14,
+          "order": 15,
           "published": true,
           "requireAuth": true,
           "backendUrl": null,
@@ -138,7 +147,7 @@
           "id": "annuaire",
           "title": "Annuaire des contacts",
           "path": "annuaire.md",
-          "order": 15,
+          "order": 16,
           "published": true,
           "requireAuth": true,
           "backendUrl": null

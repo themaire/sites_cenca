@@ -1,0 +1,133 @@
+@import "../../../styles/variables.scss";
+
+.commentaire {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-style: italic;
+}
+
+.alerte-conflit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: $jauneC;
+  border-left: 4px solid $orangeM;
+}
+
+table.corrections {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th {
+    text-align: left;
+    border-bottom: 2px solid $administratif;
+    padding: 4px 6px;
+  }
+
+  td {
+    border-bottom: 1px solid #e0e0e0;
+    padding: 4px 6px;
+    vertical-align: middle;
+  }
+
+  .champ {
+    font-family: monospace;
+  }
+
+  .avant {
+    color: #777;
+    text-decoration: line-through;
+  }
+
+  .apres {
+    font-weight: 600;
+  }
+
+  .fleche {
+    font-size: 16px;
+    height: 16px;
+    width: 16px;
+    color: #999;
+  }
+
+  tr.conflit {
+    background: $jauneC;
+  }
+
+  .base-differente {
+    color: $orangeM;
+    font-weight: 600;
+  }
+
+  .icone-conflit {
+    font-size: 16px;
+    height: 16px;
+    width: 16px;
+    vertical-align: middle;
+    color: $orangeM;
+  }
+
+  .motif {
+    font-size: 11px;
+    color: #666;
+    white-space: normal;
+  }
+
+  .btn-pmfu {
+    margin-top: 4px;
+    height: 26px;
+    font-size: 12px;
+    color: $orangeM;
+  }
+
+  .decision {
+    white-space: nowrap;
+  }
+
+  .motif-input {
+    margin-left: 6px;
+    padding: 4px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    width: 180px;
+  }
+}
+
+.pastille {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #e0e0e0;
+
+  &.appliquee { background: lighten($couleur-territoire, 30%); }
+  &.refusee { background: $redC; }
+  &.conflit { background: $jauneM; }
+  &.echec { background: $redM; }
+  &.retiree { background: #eee; color: #888; }
+  &.en_attente { background: lighten($bleuC, 10%); }
+}
+
+.actions-decision {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+
+  .espace { flex: 1; }
+
+  .btn-valider {
+    background: $couleur-territoire;
+    color: white;
+  }
+
+  .btn-tout-valider { color: $VertF; }
+  .btn-tout-refuser { color: $superRed; }
+
+  .motif-global { width: 260px; }
+}
