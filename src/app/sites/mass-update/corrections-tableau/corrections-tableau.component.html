@@ -89,6 +89,12 @@
   <span class="exemple attente">en attente de validation</span>
   <span class="exemple erreur">refusée par le serveur</span>
   <span class="exemple verrouillee">non modifiable ici</span>
+  <span class="astuce"><mat-icon>swap_horiz</mat-icon> Glissez un en-tête pour déplacer une colonne</span>
+  @if (ordreModifie) {
+    <button mat-button class="btn-ordre" (click)="reinitialiserOrdre()">
+      <mat-icon>restart_alt</mat-icon> Ordre d'origine des colonnes
+    </button>
+  }
 </div>
 
 @if (chargement) {
@@ -96,10 +102,13 @@
 }
 
 <div class="tableau-conteneur" [class.cache]="chargement || !tableau">
-  <table mat-table [dataSource]="dataSource" matSort class="tableau">
+  <table mat-table [dataSource]="dataSource" matSort class="tableau"
+         cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="deplacerColonne($event)">
     @for (colonne of colonnes; track colonne.nom) {
       <ng-container [matColumnDef]="colonne.nom" [sticky]="colonne.nom === 'code'">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header [class.modifiable]="colonne.modifiable && droits.peut_proposer">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header [class.modifiable]="colonne.modifiable && droits.peut_proposer"
+            cdkDrag cdkDragLockAxis="x" [cdkDragData]="colonne.nom" [cdkDragDisabled]="colonne.nom === 'code'"
+            [class.deplacable]="colonne.nom !== 'code'">
           {{ libelleColonne(colonne) }}
           @if (colonne.modifiable && droits.peut_proposer) {
             <mat-icon class="icone-modifiable">edit</mat-icon>

@@ -16,6 +16,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { RouterLink } from '@angular/router';
+import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 
 import { CustomMatPaginatorIntl } from '../../../shared/costomMaterial/custom-matpaginator-intl';
 import { ConfirmationService } from '../../../shared/services/confirmation.service';
@@ -49,6 +50,11 @@ interface Edition {
 
 const COLONNES_CLES = ['uuid_site', 'espace', 'uuid_acte'];
 
+/** Colonne épinglée à gauche : elle ne se déplace pas. */
+const COLONNE_FIXE = 'code';
+/** Ordre des colonnes choisi par l'utilisateur (confort personnel, dans son navigateur). */
+const CLE_ORDRE_COLONNES = 'corrections-masse.ordre-colonnes';
+
 /** typ_site « Projet MFU » : le site devient un projet MFU à la validation (supprimé ou invalidé). */
 const TYP_SITE_PMFU = 'PMFU';
 /** Seul un « Autre site » peut devenir un projet MFU. */
@@ -66,7 +72,7 @@ const AVERTISSEMENT_PMFU = 'À la validation, ce site deviendra un projet MFU : 
   imports: [
     DatePipe, FormsModule, MatTableModule, MatSortModule, MatPaginatorModule, MatFormFieldModule,
     MatInputModule, MatSelectModule, MatIconModule, MatTooltipModule, MatButtonModule,
-    MatSlideToggleModule, MatProgressSpinnerModule, MatDialogModule, RouterLink,
+    MatSlideToggleModule, MatProgressSpinnerModule, MatDialogModule, RouterLink, DragDropModule,
   ],
   templateUrl: './corrections-tableau.component.html',
   styleUrl: './corrections-tableau.component.scss',
@@ -179,7 +185,7 @@ export class CorrectionsTableauComponent implements OnInit {
     this.tableau = tableau;
     const libellesCols = new Set(tableau.colonnes.map(c => c.colonne_libelle).filter(Boolean));
     this.colonnes = tableau.colonnes.filter(c => !COLONNES_CLES.includes(c.nom) && !libellesCols.has(c.nom));
-    this.displayedColumns = this.colonnes.map(c => c.nom);
+    this.displayedColumns = this.ordonner(this.colonnes.map(c => c.nom));
 
     this.libelles = {};
     this.libellesAmbigus = {};
@@ -264,6 +270,48 @@ export class CorrectionsTableauComponent implements OnInit {
   // ════════════════════════════════════════════════════════════════════════════
   // Filtres et tri
   // ════════════════════════════════════════════════════════════════════════════
+
+  // ── Ordre des colonnes (glisser-déposer des en-têtes) ──────────────────────
+
+  /** Applique l'ordre mémorisé : colonnes connues dans cet ordre, nouvelles colonnes à la fin. */
+  private ordonner(noms: string[]): string[] {
+    let memorise: string[] = [];
+    try {
+      memorise = JSON.parse(localStorage.getItem(CLE_ORDRE_COLONNES) ?? '[]');
+    } catch { /* stockage indisponible : ordre par défaut */ }
+    if (!Array.isArray(memorise) || !memorise.length) return noms;
+    const ordre = memorise.filter(n => noms.includes(n));
+    const reste = noms.filter(n => !ordre.includes(n));
+    const resultat = [...ordre, ...reste];
+    // La colonne fixe reste en tête
+    return resultat.includes(COLONNE_FIXE)
+      ? [COLONNE_FIXE, ...resultat.filter(n => n !== COLONNE_FIXE)]
+      : resultat;
+  }
+
+  deplacerColonne(event: CdkDragDrop<string[]>): void {
+    const debut = this.displayedColumns[0] === COLONNE_FIXE ? 1 : 0;
+    const cible = Math.max(event.currentIndex, debut);
+    if (event.previousIndex === cible) return;
+    const colonnes = [...this.displayedColumns];
+    moveItemInArray(colonnes, event.previousIndex, cible);
+    this.displayedColumns = colonnes;
+    try {
+      localStorage.setItem(CLE_ORDRE_COLONNES, JSON.stringify(colonnes));
+    } catch { /* stockage indisponible : l'ordre vaut pour cette visite */ }
+  }
+
+  get ordreModifie(): boolean {
+    const defaut = this.colonnes.map(c => c.nom);
+    return this.displayedColumns.some((n, i) => n !== defaut[i]);
+  }
+
+  reinitialiserOrdre(): void {
+    this.displayedColumns = this.colonnes.map(c => c.nom);
+    try {
+      localStorage.removeItem(CLE_ORDRE_COLONNES);
+    } catch { /* sans incidence */ }
+  }
 
   appliquerFiltre(): void {
     this.dataSource.filter = JSON.stringify({
