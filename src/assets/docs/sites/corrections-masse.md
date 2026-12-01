@@ -34,4 +34,4 @@ L'onglet **À valider** présente les lots soumis, avec pour chaque correction l
 
 ## Cas particulier : passer un site en « Projet MFU »
 
-Un **Autre site** peut être passé en type **Projet MFU**. À la validation, un projet MFU est créé et le site est **supprimé**, ou **invalidé** s'il a un historique d'actions. Ce n'est possible que pour un site sans acte, sans travaux, sans plan de gestion et sans géométrieUne fois la correction appliquée, un bouton **Projet MFU n° …** ouvre la fiche du nouveau projet.
+Un **Autre site** peut être passé en type **Projet MFU**. À la validation, un projet MFU est créé et le site est **supprimé**, ou **invalidé** s'il a un historique d'actions. Ce n'est possible que pour un site sans acte, sans travaux, sans plan de gestion et sans géométrie. Une fois la correction appliquée, un bouton **Projet MFU n° …** ouvre la fiche du nouveau projet.
