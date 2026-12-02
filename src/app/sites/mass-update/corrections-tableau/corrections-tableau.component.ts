@@ -52,6 +52,20 @@ const COLONNES_CLES = ['uuid_site', 'espace', 'uuid_acte'];
 
 /** Colonne épinglée à gauche : elle ne se déplace pas. */
 const COLONNE_FIXE = 'code';
+
+/**
+ * Origine des colonnes non modifiables ici (calculées ou gérées ailleurs),
+ * affichée en infobulle d'en-tête. Prioritaire sur `colonne.explication` du backend.
+ */
+const EXPLICATIONS_COLONNES: Record<string, string> = {
+  departement: 'Déduit des communes du site : modifiez la colonne Insee.',
+  fin_site: 'Déduite des dates de fin des actes MFU du site : modifiez Fin acte.',
+  surface_acte: 'Somme des surfaces des parcelles de l’acte : modifiez les parcelles dans la fiche du site.',
+  nb_milieux: 'Nombre de milieux du site (fiche du site).',
+  alerte_fin: 'Calculée à partir de la fin d’acte.',
+  communes: 'Noms des communes : modifiez la colonne Insee.',
+  lien_acte: 'Acte principal ou secondaire (acte multi-sites).',
+};
 /** Ordre des colonnes choisi par l'utilisateur (confort personnel, dans son navigateur). */
 const CLE_ORDRE_COLONNES = 'corrections-masse.ordre-colonnes';
 
@@ -397,6 +411,10 @@ export class CorrectionsTableauComponent implements OnInit {
   }
 
   affichage(ligne: LigneCorrection, colonne: ColonneCorrection): string {
+    if (colonne.nom === 'departement') {
+      const deduit = this.departementDeduit(ligne);
+      if (deduit !== null) return deduit;
+    }
     const ed = this.edition(ligne, colonne);
     const v = ed?.valeur ?? this.normaliser(ligne[colonne.nom], colonne);
     if (v === '') return '';
@@ -463,8 +481,31 @@ export class CorrectionsTableauComponent implements OnInit {
     return colonne.modifiable && !!this.droits?.peut_proposer && !this.modifiable(ligne, colonne) && !this.envoi;
   }
 
+  /**
+   * Départements déduits des communes modifiées de la ligne (2 premiers caractères des codes INSEE),
+   * ou null si les communes n'ont pas été modifiées. Affichage seulement : rien n'est envoyé.
+   */
+  departementDeduit(ligne: LigneCorrection): string | null {
+    const colonneInsee = this.colonnes.find(c => c.type === 'insee');
+    const ed = colonneInsee ? this.edition(ligne, colonneInsee) : undefined;
+    if (!ed) return null;
+    const depts = [...new Set(ed.valeur.split('|').filter(Boolean).map(c => c.substring(0, 2)))].sort();
+    return depts.join(', ');
+  }
+
+  /** Infobulle d'en-tête : origine d'une colonne non modifiable. */
+  explicationColonne(colonne: ColonneCorrection): string {
+    return EXPLICATIONS_COLONNES[colonne.nom] ?? colonne.explication ?? '';
+  }
+
   infobulle(ligne: LigneCorrection, colonne: ColonneCorrection): string {
     const lignes: string[] = [];
+    if (colonne.nom === 'departement' && this.departementDeduit(ligne) !== null) {
+      lignes.push('Recalculé à partir des communes modifiées (en base : ' + (ligne['departement'] ?? '∅') + ')');
+    }
+    if (colonne.modifiable && this.droits?.peut_proposer && !this.cleEdition(ligne, colonne)) {
+      lignes.push(colonne.cle === 'uuid_acte' ? 'Ce site n’a pas d’acte MFU' : 'Rien à modifier sur cette ligne');
+    }
     const ed = this.edition(ligne, colonne);
     if (ed?.erreur) lignes.push('⚠ ' + ed.erreur);
     if (ed && this.estPassageEnPmfu(ed)) lignes.push('⚠ ' + AVERTISSEMENT_PMFU);

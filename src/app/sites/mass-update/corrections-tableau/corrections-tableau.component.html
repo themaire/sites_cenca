@@ -112,6 +112,8 @@
           {{ libelleColonne(colonne) }}
           @if (colonne.modifiable && droits.peut_proposer) {
             <mat-icon class="icone-modifiable">edit</mat-icon>
+          } @else if (explicationColonne(colonne)) {
+            <mat-icon class="icone-modifiable" [matTooltip]="explicationColonne(colonne)">info_outline</mat-icon>
           }
         </th>
         <td mat-cell *matCellDef="let ligne"
@@ -121,6 +123,7 @@
             [class.enregistree]="edition(ligne, colonne)?.enregistre"
             [class.attente]="enAttente(ligne, colonne)"
             [class.erreur]="edition(ligne, colonne)?.erreur"
+            [class.calcule]="colonne.nom === 'departement' && departementDeduit(ligne) !== null"
             [class.pmfu]="colonne.nom === 'typ_site' && edition(ligne, colonne)?.valeur === 'PMFU'"
             [class.edition]="estEnEdition(ligne, colonne)"
             [class.secondaire]="colonne.cle === 'uuid_acte' && ligne['lien_acte'] === 'secondaire'"

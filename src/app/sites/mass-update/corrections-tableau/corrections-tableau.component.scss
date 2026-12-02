@@ -141,6 +141,7 @@ table.tableau {
     }
     &.verrouillee { background: $c-verrouillee; color: #999; }
     &.secondaire { font-style: italic; }
+    &.calcule { font-style: italic; color: $bleuF; }
     &.attente { background: $c-attente; }
     &.enregistree { background: $c-enregistree; }
     &.modifiee { background: $c-modifiee; font-weight: 600; }

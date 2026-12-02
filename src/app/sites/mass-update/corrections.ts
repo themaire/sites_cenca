@@ -15,6 +15,8 @@ export interface ColonneCorrection {
   liste?: string;
   /** Colonne de la ligne qui contient le libellé du code. */
   colonne_libelle?: string;
+  /** Explication courte (origine d'une colonne calculée…), affichée en infobulle d'en-tête. */
+  explication?: string;
 }
 
 export interface ElementListe {

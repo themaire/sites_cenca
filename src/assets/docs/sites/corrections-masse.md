@@ -32,6 +32,12 @@ L'onglet **Mes envois** liste vos lots et le sort de chaque correction : *appliq
 
 L'onglet **À valider** présente les lots soumis, avec pour chaque correction l'avant → après et la valeur actuelle en base. Cochez **valider** ou **refuser** (avec un motif), ou utilisez **Tout valider** / **Tout refuser**. Les corrections validées sont écrites aussitôt. On ne valide pas ses propres lots.
 
+## Bon à savoir
+
+- **Cases grises** : la colonne est modifiable, mais pas sur cette ligne. C'est le cas des colonnes d'acte d'un site sans acte MFU, et du milieu principal d'un site qui a plusieurs milieux (à modifier dans la fiche du site).
+- **Colonnes sans crayon** : elles sont calculées. L'icône ⓘ de l'en-tête dit d'où elles viennent. Le **département** se déduit des communes (modifiez **Insee**) ; la **surface acte** est la somme des parcelles de l'acte.
+- **Fin de site / Fin d'acte** : un site n'a pas de date de fin propre. La fin de site est déduite des fins de ses actes MFU : pour la changer, modifiez **Fin acte**.
+
 ## Cas particulier : passer un site en « Projet MFU »
 
 Un **Autre site** peut être passé en type **Projet MFU**. À la validation, un projet MFU est créé et le site est **supprimé**, ou **invalidé** s'il a un historique d'actions. Ce n'est possible que pour un site sans acte, sans travaux, sans plan de gestion et sans géométrie. Une fois la correction appliquée, un bouton **Projet MFU n° …** ouvre la fiche du nouveau projet.
