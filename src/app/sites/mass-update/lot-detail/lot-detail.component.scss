@@ -83,6 +83,18 @@ table.corrections {
     color: $orangeM;
   }
 
+  .pmfu-supprime {
+    display: inline-flex;
+    flex-direction: column;
+
+    .btn-pmfu { color: #999; }
+    .texte-supprime {
+      font-size: 11px;
+      font-style: italic;
+      color: #888;
+    }
+  }
+
   .decision {
     white-space: nowrap;
   }

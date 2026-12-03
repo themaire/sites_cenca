@@ -90,6 +90,8 @@ export interface LotResume {
   statut: StatutLot;
   nb_corrections: number;
   par_statut: Partial<Record<StatutCorrection, number>>;
+  /** Avec `validateur=moi` : date de ma dernière décision sur ce lot. */
+  date_decision_moi?: string | null;
 }
 
 export interface CorrectionDetail {

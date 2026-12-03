@@ -35,6 +35,12 @@
             <app-lots-liste mode="a-valider" [cdSalarie]="droits.cd_salarie" (modifie)="lotsModifies()"></app-lots-liste>
           </ng-template>
         </mat-tab>
+
+        <mat-tab label="Mes validations">
+          <ng-template matTabContent>
+            <app-lots-liste mode="mes-validations" [cdSalarie]="droits.cd_salarie"></app-lots-liste>
+          </ng-template>
+        </mat-tab>
       }
     </mat-tab-group>
   }

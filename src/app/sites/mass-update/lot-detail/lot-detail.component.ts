@@ -12,6 +12,7 @@ import { MatInputModule } from '@angular/material/input';
 import {
   CorrectionDetail, Decision, LIBELLES_STATUT_CORRECTION, LotDetail,
 } from '../corrections';
+import { FoncierService } from '../../foncier/foncier.service';
 
 type Choix = 'valider' | 'refuser' | null;
 
@@ -41,6 +42,10 @@ export class LotDetailComponent implements OnChanges {
 
   private dialog = inject(MatDialog);
   private overlay = inject(Overlay);
+  private foncierService = inject(FoncierService);
+
+  /** Existence des projets MFU cités dans les motifs : undefined = vérification en cours. */
+  pmfuExiste: Record<number, boolean | undefined> = {};
 
   libellesStatut = LIBELLES_STATUT_CORRECTION;
   choix: Record<number, Choix> = {};
@@ -51,6 +56,19 @@ export class LotDetailComponent implements OnChanges {
     this.choix = {};
     this.motifs = {};
     this.motifGlobal = '';
+    this.verifierPmfus();
+  }
+
+  /** Un projet MFU créé par un transfert a pu être supprimé depuis : on vérifie qu'il existe encore. */
+  private verifierPmfus(): void {
+    const ids = new Set((this.lot?.corrections ?? []).map(c => this.numeroPmfu(c)).filter((n): n is number => !!n));
+    for (const id of ids) {
+      if (this.pmfuExiste[id] !== undefined) continue;
+      // La route renvoie [] pour un projet supprimé, l'objet du projet sinon
+      this.foncierService.getProjetMfu(`pmfu/id=${id}/full`)
+        .then((p: any) => (this.pmfuExiste[id] = !!p?.pmfu_id))
+        .catch(() => (this.pmfuExiste[id] = true)); // en cas de doute, on laisse ouvrir la fiche
+    }
   }
 
   get enAttente(): CorrectionDetail[] {

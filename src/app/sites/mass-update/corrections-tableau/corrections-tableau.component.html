@@ -141,7 +141,7 @@
                   <option value="">—</option>
                 }
                 @for (el of optionsListe(ligne, colonne); track el.code) {
-                  <option [value]="el.code" [selected]="el.code == valeur(ligne, colonne)">{{ el.code }} - {{ el.libelle }}</option>
+                  <option [value]="el.code" [selected]="el.code == valeur(ligne, colonne)">{{ el.code === 'PMFU' ? el.libelle : el.code + ' - ' + el.libelle }}</option>
                 }
               </select>
             } @else if (colonne.type === 'bool') {

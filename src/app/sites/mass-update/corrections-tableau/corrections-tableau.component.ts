@@ -71,6 +71,8 @@ const CLE_ORDRE_COLONNES = 'corrections-masse.ordre-colonnes';
 
 /** typ_site « Projet MFU » : le site devient un projet MFU à la validation (supprimé ou invalidé). */
 const TYP_SITE_PMFU = 'PMFU';
+/** Libellé de cette option : c'est une action (transfert), pas un type de site. */
+const LIBELLE_VERS_PMFU = 'Vers projet MFU';
 /** Seul un « Autre site » peut devenir un projet MFU. */
 const TYP_SITE_AUTRE = '4';
 const AVERTISSEMENT_PMFU = 'À la validation, ce site deviendra un projet MFU : il sera supprimé, '
@@ -335,8 +337,9 @@ export class CorrectionsTableauComponent implements OnInit {
   }
 
   /** Types de site proposés dans le filtre (liste typ_sites du tableau). */
+  /** Types de site proposés dans le filtre : sans « Projet MFU », qui est une action et non un type. */
   get listeTypesSite(): ElementListe[] {
-    return this.tableau?.listes?.['typ_sites'] ?? [];
+    return (this.tableau?.listes?.['typ_sites'] ?? []).filter(t => String(t.code) !== TYP_SITE_PMFU);
   }
 
   effacerRecherche(): void {
@@ -418,6 +421,7 @@ export class CorrectionsTableauComponent implements OnInit {
     const ed = this.edition(ligne, colonne);
     const v = ed?.valeur ?? this.normaliser(ligne[colonne.nom], colonne);
     if (v === '') return '';
+    if (colonne.nom === 'typ_site' && v === TYP_SITE_PMFU) return LIBELLE_VERS_PMFU;
     if (colonne.liste) {
       if (!ed && colonne.colonne_libelle && ligne[colonne.colonne_libelle]) {
         return this.libelleCode(colonne.liste, v, ligne[colonne.colonne_libelle]);
@@ -454,7 +458,8 @@ export class CorrectionsTableauComponent implements OnInit {
     const elements = this.elementsListe(colonne);
     if (colonne.nom !== 'typ_site') return elements;
     const origine = this.normaliser(ligne['typ_site'], colonne);
-    return origine === TYP_SITE_AUTRE ? elements : elements.filter(e => String(e.code) !== TYP_SITE_PMFU);
+    if (origine !== TYP_SITE_AUTRE) return elements.filter(e => String(e.code) !== TYP_SITE_PMFU);
+    return elements.map(e => String(e.code) === TYP_SITE_PMFU ? { ...e, libelle: LIBELLE_VERS_PMFU } : e);
   }
 
   /** Vrai si la modification transforme le site en projet MFU. */
@@ -653,7 +658,7 @@ export class CorrectionsTableauComponent implements OnInit {
   async envoyerPourValidation(): Promise<void> {
     let message = `Envoyer ${this.nbModifications} correction(s) au cadre ? Le lot ne sera plus modifiable.`;
     if (this.nbPassagesEnPmfu) {
-      message += `<br><br><strong>${this.nbPassagesEnPmfu} site(s) passe(nt) en « Projet MFU ».</strong> ${AVERTISSEMENT_PMFU}`;
+      message += `<br><br><strong>${this.nbPassagesEnPmfu} site(s) passe(nt) « vers projet MFU ».</strong> ${AVERTISSEMENT_PMFU}`;
     }
     const ok = await firstValueFrom(this.confirmation.confirm('Envoyer pour validation', message, 'confirm'));
     if (ok) await this.envoyer(true);

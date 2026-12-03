@@ -34,7 +34,7 @@
         <td class="champ">{{ c.champ }}</td>
         <td class="avant">{{ afficher(c.valeur_avant, c.valeur_avant_libelle) }}</td>
         <td><mat-icon class="fleche">arrow_forward</mat-icon></td>
-        <td class="apres">{{ afficher(c.valeur_nouvelle, c.valeur_nouvelle_libelle) }}</td>
+        <td class="apres">{{ c.champ === 'typ_site' && c.valeur_nouvelle === 'PMFU' ? 'Vers projet MFU' : afficher(c.valeur_nouvelle, c.valeur_nouvelle_libelle) }}</td>
         @if (mode === 'decision') {
           <td [class.base-differente]="c.conflit">
             @if (c.statut === 'en_attente') {
@@ -54,9 +54,19 @@
             <div class="motif">{{ c.motif }}</div>
           }
           @if (numeroPmfu(c); as pmfuId) {
-            <button mat-stroked-button class="btn-pmfu" (click)="ouvrirPmfu(pmfuId)">
-              <mat-icon>open_in_new</mat-icon> Projet MFU n° {{ pmfuId }}
-            </button>
+            @if (pmfuExiste[pmfuId] === false) {
+              <span class="pmfu-supprime" matTooltip="Le projet MFU créé par ce transfert a été supprimé depuis.">
+                <button mat-stroked-button class="btn-pmfu" disabled>
+                  <mat-icon>link_off</mat-icon> Projet MFU n° {{ pmfuId }}
+                </button>
+                <span class="texte-supprime">Ce projet MFU n’existe plus (supprimé depuis)</span>
+              </span>
+            } @else {
+              <button mat-stroked-button class="btn-pmfu" [disabled]="pmfuExiste[pmfuId] === undefined"
+                      (click)="ouvrirPmfu(pmfuId)">
+                <mat-icon>open_in_new</mat-icon> Projet MFU n° {{ pmfuId }}
+              </button>
+            }
           }
         </td>
         @if (mode === 'decision') {

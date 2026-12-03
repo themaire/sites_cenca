@@ -20,7 +20,7 @@
         <mat-expansion-panel-header>
           <mat-panel-title>
             <span class="statut-lot" [class]="'statut-lot ' + lot.statut">{{ libellesLot[lot.statut] }}</span>
-            @if (mode === 'a-valider') {
+            @if (mode !== 'mes-envois') {
               <strong>{{ lot.auteur_nom || lot.auteur }}</strong>&nbsp;—&nbsp;
             }
             {{ lot.nb_corrections }} correction(s)
@@ -30,6 +30,9 @@
               créé le {{ lot.date_crea | date: 'dd/MM/yyyy HH:mm' }}
               @if (lot.date_soumission) {
                 · soumis le {{ lot.date_soumission | date: 'dd/MM/yyyy HH:mm' }}
+              }
+              @if (lot.date_decision_moi) {
+                · validé par moi le {{ lot.date_decision_moi | date: 'dd/MM/yyyy HH:mm' }}
               }
             </span>
             <span class="compteurs">
@@ -75,7 +78,8 @@
       </mat-expansion-panel>
     } @empty {
       <p class="vide">
-        {{ mode === 'a-valider' ? 'Aucun lot en attente de validation.' : 'Aucun envoi.' }}
+        {{ mode === 'a-valider' ? 'Aucun lot en attente de validation.'
+           : mode === 'mes-validations' ? 'Vous n’avez encore rien validé.' : 'Aucun envoi.' }}
       </p>
     }
   </mat-accordion>

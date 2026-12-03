@@ -33,7 +33,7 @@ import { LotDetailComponent } from '../lot-detail/lot-detail.component';
   styleUrl: './lots-liste.component.scss',
 })
 export class LotsListeComponent implements OnInit {
-  @Input({ required: true }) mode!: 'mes-envois' | 'a-valider';
+  @Input({ required: true }) mode!: 'mes-envois' | 'a-valider' | 'mes-validations';
   /** Code salarié connecté (un cadre ne valide pas ses propres lots). */
   @Input() cdSalarie = '';
   /** Émis quand des corrections ont été appliquées, soumises ou retirées (le tableau doit être relu). */
@@ -58,14 +58,19 @@ export class LotsListeComponent implements OnInit {
   }
 
   get lotsAffiches(): LotResume[] {
-    if (this.mode === 'a-valider' || this.filtre === 'tous') return this.lots;
+    // Un brouillon ou un lot retiré ne porte aucune décision (filet si le backend ignore `validateur`)
+    if (this.mode === 'mes-validations') return this.lots.filter(l => l.statut !== 'brouillon' && l.statut !== 'abandonne');
+    if (this.mode !== 'mes-envois' || this.filtre === 'tous') return this.lots;
     return this.lots.filter(l => l.statut === 'brouillon' || l.statut === 'soumis');
   }
 
   async recharger(): Promise<void> {
     this.chargement = true;
     try {
-      this.lots = await this.service.getLots(this.mode === 'mes-envois' ? { auteur: 'moi' } : { statut: 'soumis' });
+      const filtres = this.mode === 'mes-envois' ? { auteur: 'moi' }
+        : this.mode === 'mes-validations' ? { validateur: 'moi' }
+        : { statut: 'soumis' };
+      this.lots = await this.service.getLots(filtres);
       this.details = {};
     } catch (e) {
       this.snackbar.error('Erreur de chargement des lots : ' + this.message(e), 'Fermer', 6000);

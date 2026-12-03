@@ -57,10 +57,12 @@ export class CorrectionsService {
   }
 
   /** `statut=soumis` pour les cadres, `auteur=moi` pour « Mes envois ». */
-  getLots(filtres: { statut?: string; auteur?: string } = {}): Promise<LotResume[]> {
+  getLots(filtres: { statut?: string; auteur?: string; validateur?: string } = {}): Promise<LotResume[]> {
     let params = new HttpParams();
     if (filtres.statut) params = params.set('statut', filtres.statut);
     if (filtres.auteur) params = params.set('auteur', filtres.auteur);
+    // `validateur=moi` : lots dont l'utilisateur a décidé au moins une correction (« Mes validations »)
+    if (filtres.validateur) params = params.set('validateur', filtres.validateur);
     return firstValueFrom(this.http.get<{ lots: LotResume[] }>(this.baseUrl + 'lots', { params }))
       .then(r => r?.lots ?? []);
   }
