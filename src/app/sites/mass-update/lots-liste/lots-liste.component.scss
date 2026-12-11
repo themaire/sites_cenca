@@ -1,0 +1,69 @@
+@import "../../../styles/variables.scss";
+
+.barre {
+  display: flex;
+  align-items: center;
+  margin: 12px 0;
+
+  .espace { flex: 1; }
+}
+
+.spinner-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.vide, .info {
+  font-style: italic;
+  color: #666;
+}
+
+mat-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+mat-panel-description {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  .dates { font-size: 12px; }
+  .compteurs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .actions { margin-left: auto; display: flex; }
+  .btn-retirer { color: $superRed; }
+}
+
+.statut-lot {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  background: $administratif;
+
+  &.brouillon { background: $neutre; }
+  &.soumis { background: $bleuM; }
+  &.traite { background: $couleur-territoire; }
+  &.abandonne { background: #bbb; }
+}
+
+.pastille {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  background: #e0e0e0;
+  color: #333;
+
+  &.appliquee { background: lighten($couleur-territoire, 30%); }
+  &.refusee { background: $redC; }
+  &.conflit { background: $jauneM; }
+  &.echec { background: $redM; }
+  &.retiree { background: #eee; color: #888; }
+  &.en_attente { background: lighten($bleuC, 10%); }
+}

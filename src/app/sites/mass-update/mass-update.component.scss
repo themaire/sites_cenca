@@ -1,0 +1,43 @@
+@import "../../styles/mixins.scss";
+@import "../../styles/variables.scss";
+
+.page {
+  padding: 1.5rem;
+  @include mat-tabs-theme($administratif);
+
+  // Le contenu d'un onglet Material a son propre ascenseur (overflow: auto) qui apparaît
+  // pour quelques pixels de débordement : inutile, le tableau défile déjà dans son conteneur.
+  ::ng-deep .mat-mdc-tab-body.mat-mdc-tab-body-active,
+  ::ng-deep .mat-mdc-tab-body-active .mat-mdc-tab-body-content {
+    overflow: visible;
+    // Élément flex : sans min-width: 0, il s'élargirait à la largeur du tableau
+    min-width: 0;
+  }
+}
+
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: $administratif;
+
+  h2 { margin: 0; }
+}
+
+.intro {
+  color: #555;
+  font-size: 14px;
+}
+
+.erreur {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: $superRed;
+}
+
+.spinner-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}

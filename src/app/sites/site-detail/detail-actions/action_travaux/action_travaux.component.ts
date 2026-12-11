@@ -226,14 +226,14 @@ export class ActionTravauxComponent implements OnInit, OnDestroy  { // Implement
     return this.newProjet ? credoDuTypeProjet(this.selectedProjetType) : CREDO_NEUTRE;
   }
 
-  /** Le site d'où l'on vient, comme localisation des opérations « autres » */
+  /** Le lieu d'où l'on vient (site, ou projet MFU), comme localisation des opérations « autres » */
   get siteLocalisant(): Localisant | null {
     if (!this.projetLite?.uuid_espace) return null;
     return {
       cd_localisation: this.projetLite.uuid_espace,
       libelle: this.projetLite.nom || 'Site',
       code: this.projetLite.code,
-      cat: 'SITE CENCA',
+      cat: this.projetLite.localisant_cat ?? 'SITE CENCA',
     };
   }
 
@@ -411,8 +411,8 @@ export class ActionTravauxComponent implements OnInit, OnDestroy  { // Implement
         // Passer directement en mode edition
         this.isEditProjet = true; // On est en mode édition
         
-        // Créer un formulaire vide
-        if (this.projetLite.uuid_site) {
+        // Créer un formulaire vide (sans site : création depuis une fiche projet MFU, projets « autres » seulement)
+        if (this.projetLite.uuid_site || this.projetLite.uuid_espace) {
           // Le form_group correspondant aux projet neuf à créer 
           this.projetForm = this.formService.newProjetForm(undefined, this.projetLite.uuid_site, true);
 
@@ -452,7 +452,9 @@ export class ActionTravauxComponent implements OnInit, OnDestroy  { // Implement
       (selectValues: SelectValue[] | undefined) => {
         console.log('Liste de choix type de projets récupérées avec succès :');
         
-        this.projectTypes = selectValues || [];
+        // Sans site (création depuis un projet MFU), un projet de travaux n'est pas possible
+        this.projectTypes = (selectValues || []).filter(
+          t => !!this.projetLite?.uuid_site || !['TRV', 'NR'].includes(String(t.cd_type)));
         console.log("this.projectTypes : ");
         console.log(this.projectTypes);
       },

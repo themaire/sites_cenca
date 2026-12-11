@@ -1,0 +1,64 @@
+<div class="edition">
+  Actions liées à ce projet MFU :
+  @if (isEditAllowed) {
+    <button mat-icon-button class="btn-edition"
+            matTooltip="Nouveau projet localisé sur ce projet MFU (ex. réunion avec un élu)"
+            (click)="nouveauProjet()">
+      <mat-icon>add</mat-icon>
+    </button>
+  }
+</div>
+
+<p class="aide">
+  Projets dont une opération est localisée sur ce projet MFU, ou sur l'espace d'un ancien site relié au projet.
+</p>
+
+@if (chargement) {
+  <div class="spinner-wrapper"><mat-spinner diameter="36"></mat-spinner></div>
+} @else if (erreur) {
+  <p class="erreur">Impossible de charger les actions liées.</p>
+} @else {
+  <div class="ligne-filtre">
+    <mat-form-field class="filter-field" subscriptSizing="dynamic">
+      <mat-label>Filtrer</mat-label>
+      <input matInput (keyup)="applyFilter($event)" />
+    </mat-form-field>
+    <a mat-icon-button class="btn-aide" routerLink="/aide/projets-mfu" target="_blank"
+       matTooltip="Aide sur les actions liées (nouvel onglet)">
+      <mat-icon>help_outline</mat-icon>
+    </a>
+  </div>
+
+  <table mat-table [dataSource]="dataSource" matSort class="table-actions">
+    <ng-container matColumnDef="nom">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Projet</th>
+      <td mat-cell *matCellDef="let p">{{ nomLigne(p.nom) }}</td>
+    </ng-container>
+    <ng-container matColumnDef="typ_projet_libelle">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+      <td mat-cell *matCellDef="let p">{{ p.typ_projet_libelle || p.typ_projet }}</td>
+    </ng-container>
+    <ng-container matColumnDef="annee">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Année</th>
+      <td mat-cell *matCellDef="let p">{{ p.annee }}</td>
+    </ng-container>
+    <ng-container matColumnDef="statut">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
+      <td mat-cell *matCellDef="let p">{{ p.statut }}</td>
+    </ng-container>
+    <ng-container matColumnDef="responsable_str">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Responsable</th>
+      <td mat-cell *matCellDef="let p">{{ p.responsable_str || p.responsable }}</td>
+    </ng-container>
+    <ng-container matColumnDef="nb_ope">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Opérations</th>
+      <td mat-cell *matCellDef="let p">{{ p.nb_ope }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let p; columns: displayedColumns" class="ligne" (click)="ouvrir(p)"></tr>
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell aucune" [attr.colspan]="displayedColumns.length">Aucune action liée.</td>
+    </tr>
+  </table>
+}

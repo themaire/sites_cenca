@@ -50,6 +50,7 @@ import { Observable, BehaviorSubject } from 'rxjs';
 
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MapComponent } from '../../../../map/map.component';
+import { PmfuActionsLieesComponent } from '../pmfu-actions-liees/pmfu-actions-liees.component';
 
 import { ApiResponse } from '../../../../shared/interfaces/api';
 import { NewSiteComponent, NewSiteDialogData } from '../../../new/new-site.component';
@@ -111,6 +112,7 @@ export interface Section {
     MapComponent,
     MatAutocompleteModule,
     MatChipsModule,
+    PmfuActionsLieesComponent,
   ],
   templateUrl: './detail-pmfu.component.html',
   styleUrl: './detail-pmfu.component.scss',
@@ -515,13 +517,8 @@ export class DetailPmfuComponent {
             // console.log(this.docForm);
             this.cdr.detectChanges();
           }
-          // Souscrire aux changements du statut du formulaire principal (projetForm)
-          this.formStatusSubscription = this.pmfuForm.statusChanges.subscribe(
-            (status) => {
-              this.isFormValid = this.pmfuForm.valid; // Mettre à jour isFormValid en temps réel
-              this.cdr.detectChanges(); // Forcer la détection des changements dans le parent
-            }
-          );
+          // Souscrire aux changements du statut du formulaire principal (pmfuForm)
+          this.subscribeToForm();
 
           this.isLoading = false; // Le chargement est terminé
         }, this.loadingDelay);
@@ -589,17 +586,7 @@ export class DetailPmfuComponent {
         // console.log('Formulaire de projet créé avec succès :', this.pmfuForm.value);
 
         // Souscrire aux changements du statut du formulaire principal (pmfuForm)
-        this.formStatusSubscription = this.pmfuForm.statusChanges.subscribe(
-          (status) => {
-            console.log('Formulaire projet MFU valide juste avant :', this.pmfuForm.valid);
-            this.isFormValid = this.pmfuForm.valid; // Mettre à jour isFormValid en temps réel
-            // console.log('Statut du formulaire principal :', status);
-            // console.log("this.isFormValid = this.projetForm.valid :");
-            // console.log(this.isFormValid + " = " + this.projetForm.valid);
-            // console.log("isFormValid passé à l'enfant:", this.isFormValid);
-            this.cdr.detectChanges(); // Forcer la détection des changements dans le parent
-          }
-        );
+        this.subscribeToForm();
 
         this.isLoading = false; // Le chargement est terminé
       } catch (error) {
@@ -797,6 +784,19 @@ export class DetailPmfuComponent {
   /**
    * Gère le basculement entre le mode édition et le mode affichage du formulaire PMFU
    */
+  /**
+   * Abonne isFormValid au statut de pmfuForm.
+   * Ferme d'abord l'abonnement précédent : sinon chaque passage en mode édition
+   * en empilerait un de plus sur le même formulaire.
+   */
+  private subscribeToForm(): void {
+    this.formStatusSubscription?.unsubscribe();
+    this.formStatusSubscription = this.pmfuForm.statusChanges.subscribe(() => {
+      this.isFormValid = this.pmfuForm.valid; // Mettre à jour isFormValid en temps réel
+      this.cdr.detectChanges(); // Forcer la détection des changements dans le parent
+    });
+  }
+
   toggleEditPmfu(): void {
     this.isEditPmfu = this.formService.simpleToggle(this.isEditPmfu); // Changer le mode du booleen
 
@@ -806,13 +806,8 @@ export class DetailPmfuComponent {
       this.initialparcellesSelected = this.parcellesInitialesBackup.map(p => ({ ...p }));
       this.parcellesAjoutees = [];
       this.parcellesSelected = this.parcellesInitialesBackup.map(p => ({ ...p }));
-      // Souscrire aux changements du statut du formulaire principal (projetForm)
-      this.formStatusSubscription = this.pmfuForm.statusChanges.subscribe(
-        (status) => {
-          this.isFormValid = this.pmfuForm.valid; // Mettre à jour isFormValid en temps réel
-          this.cdr.detectChanges(); // Forcer la détection des changements dans le parent
-        }
-      );
+      // Souscrire aux changements du statut du formulaire principal (pmfuForm)
+      this.subscribeToForm();
     } else { // Si on quitte le mode édition
       this.parcellesSelected = this.parcellesInitialesBackup.map(p => ({ ...p }));
       this.parcellesAjoutees = [];
@@ -1193,14 +1188,16 @@ export class DetailPmfuComponent {
           // Utiliser le service projetService pour supprimer l'élément
           this.foncierService
             .deletePmfu(this.pmfu.pmfu_id as number)
-            .subscribe((success) => {
-              if (success) {
-                // success === true ici si la suppression a réussi on ferme la fenetre de dialogue
+            .subscribe((reponse) => {
+              if (reponse?.success) {
                 this.isEditPmfu = false;
                 this.dialogRef.close(); // Ferme la boîte de dialogue
               } else {
-                // success === false ici si la suppression a échoué
-                // On ne fait rien le service a déjà géré l'erreur en affichant un message snackbar d'erreur
+                // Refus (409 : opérations ou sites reliés au projet) ou erreur : on explique pourquoi
+                this.snackBar.open(reponse?.message ?? 'Suppression impossible', 'Fermer', {
+                  duration: 8000,
+                  panelClass: ['error-snackbar'],
+                });
               }
             });
         }
